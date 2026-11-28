@@ -169,6 +169,13 @@ suite "stances":
     check parsed["k"].getStr == "stance"
     check parsed["say"].getStr.runeLen <= MaxSayRunes
 
+  test "a capped private note survives the player to server stance round trip":
+    let note = "棋".repeat(MaxNoteRunes - 1)
+    let proposed = parse(validJson([("note", %("  " & note & " more"))]))
+    let installed = parse($proposed.stanceActionNode())
+    check proposed.stanceActionNode() == installed.stanceActionNode()
+    check installed.note == note
+
   test "a reply with no valid stance object raises":
     expect StanceError:
       discard parse("""{"unrelated":true}""")
