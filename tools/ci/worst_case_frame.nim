@@ -39,7 +39,7 @@ proc worstCaseReply*(alias, stance, aimAt: string): string =
   ## so the caps are exercised in RUNES, not bytes.
   let note = alias & " is on one life and its wall is down to two bricks; " &
     "take the free shot now \u{1F3AF} and keep the middle lane covered until " &
-    "the rebound comes back off the far wall, then reset to the post."
+    "the rebound returns to the far wall; track-the-ball-back-to-center-post."
   # The 48th rune of every alias's say is a LETTER: `sanitizeSay` strips the
   # trimmed string, so a cut landing on a space would hand the fixture a
   # 47-rune remark and quietly weaken it.

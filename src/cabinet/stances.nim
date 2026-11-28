@@ -78,7 +78,8 @@ proc sanitizeSay*(text: string): string =
 
 proc sanitizeNote*(text: string): string =
   ## Newlines collapse to spaces so one record stays one line.
-  text.replace("\n", " ").replace("\r", " ").strip().truncateRunes(MaxNoteRunes)
+  text.replace("\n", " ").replace("\r", " ").strip(trailing = false)
+    .truncateRunes(MaxNoteRunes).strip(leading = false)
 
 proc aggressionFraction*(stance: CabinetStance): float =
   float(stance.aggression255) / 255.0
