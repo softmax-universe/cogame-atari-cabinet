@@ -666,7 +666,7 @@ proc runServerLoop*(
               "type": "decision", "protocol": "atari-cabinet.player.v2",
               "turn": turnIndex, "deadline_ms": config.turnBudgetMs,
               "view": observations[seat],
-              "system": selection.systemPrompt()
+              "system": selection.systemPrompt(game.config.catchEnabled)
             }
             websocket.send($decision, TextMessage)
           while waiting.contains(true) and

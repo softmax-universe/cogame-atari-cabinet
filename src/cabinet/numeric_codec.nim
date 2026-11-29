@@ -16,7 +16,7 @@ proc aliasCode(node: JsonNode): int =
 proc actionMaskForView*(view: JsonNode): JsonNode =
   result = newJArray()
   for stance in Stance:
-    result.add(%(stance != stCatch or view["rules"]["catch_enabled"].getBool()))
+    result.add(%(stance.enabledInRom(view["rules"]["catch_enabled"].getBool())))
   result.add(%true)
   for ballIndex in 0 ..< MaxBalls:
     result.add(%(ballIndex < view["balls"].len and view["balls"][ballIndex]["state"].getStr() == "live"))

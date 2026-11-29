@@ -51,6 +51,12 @@ for rom in roms:
                 systems = set()
                 while observation["kind"] == "decision":
                     view = observation["semantic_view"]
+                    names = ["guard", "aim", "camp", "chase"]
+                    if view["rules"]["catch_enabled"]:
+                        names.insert(3, "catch")
+                    assert observation["action_schema"]["properties"]["stance"]["enum"] == names
+                    menu = "|".join(json.dumps(name) for name in names)
+                    assert '{"stance":' + menu + ",   // REQUIRED" in observation["messages"][0]["content"]
                     metadata = view.pop("prompt_template")
                     assert metadata["bank"] == "atari-cabinet-rules-v2"
                     assert (

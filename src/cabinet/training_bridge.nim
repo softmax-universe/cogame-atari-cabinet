@@ -1,11 +1,11 @@
 ## Headless Atari Cabinet games for Metta post-training.
 ## Reuses the hosted view, stance parser, autopilot, and simulator.
 
-import std/[hashes, json, os]
+import std/[hashes, json, os, strutils]
 import sim, decide, stances, baselines, control, numeric_codec, prompts
 
 const NumericSystemPrompt = "Play one Atari Cabinet seat. Reply with a JSON object containing \"stance\" " &
-  "(\"guard\"|\"aim\"|\"camp\"|\"catch\"|\"chase\"). Example: {\"stance\":\"guard\"}. " &
+  "($1). Example: {\"stance\":\"guard\"}. " &
   "Optional fields use fixed defaults when omitted: \"target_ball\":\"any\", " &
   "\"aim_at\":\"none\", \"post\":0, \"lead_ticks\":12, \"aggression\":0.8. " &
   "You see the public board but no other player's private stance."
@@ -42,7 +42,7 @@ proc currentDecision(): JsonNode =
     "semantic_view": parseJson(engine.seatViewJson(game, actingSeat, turn)),
     "inbox": [], "speech_messages": [], "typed_question": newJNull(),
     "messages": [
-      {"role": "system", "content": (if languageMode: selection.systemPrompt() else: NumericSystemPrompt)},
+      {"role": "system", "content": (if languageMode: selection.systemPrompt(game.config.catchEnabled) else: NumericSystemPrompt % [stanceMenu(game.config.catchEnabled)])},
       {"role": "user", "content": engine.seatViewJson(game, actingSeat, turn)},
     ],
     "action_schema": {
@@ -50,7 +50,7 @@ proc currentDecision(): JsonNode =
       "additionalProperties": false,
       "required": ["stance"],
       "properties": {
-        "stance": {"enum": ["guard", "aim", "camp", "catch", "chase"]},
+        "stance": {"enum": legalStanceNames(game.config.catchEnabled)},
         "target_ball": {"type": "string"},
         "aim_at": {"type": "string"},
         "post": {"type": "number", "minimum": -43, "maximum": 43},

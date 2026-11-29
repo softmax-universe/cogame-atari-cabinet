@@ -79,10 +79,17 @@ paddle line, gets the bar there, and picks the contact offset that aims your
 return where you told it to. You choose WHAT to defend and WHOM to shoot.
 """
 
+const CatchDescription = """
+   // catch : as "guard", but GRIP the ball on contact and hold it up to 2 s,
+   //         then release it aimed at "aim_at". Only valid when
+   //         rules.catch_enabled is true (WARLORDS); rejected in other ROMs.
+   //         While you hold a ball you cannot defend the other one.
+"""
+
 const OutputFormat = """Reply with a single JSON object and NOTHING else (raw JSON or a single ```json ... ``` fence).
 Only "stance" is required. Omitted optional fields use fixed defaults below (never inherited from prior turns). Invalid supplied values are rejected.
 Schema:
-{"stance":"guard"|"aim"|"camp"|"catch"|"chase",   // REQUIRED
+{"stance":$1,   // REQUIRED
    // guard : intercept the ball named in "target_ball" (or, if it will not
    //         reach you, the ball that reaches you soonest) and return it
    //         straight back off the middle of the bar. Safest.
@@ -96,11 +103,7 @@ Schema:
    // chase : go for whichever ball arrives soonest, at full bar speed, with
    //         the most aggressive aim at "aim_at" available. Maximum damage,
    //         and it is how you end up out of position for the second ball.
-   // catch : as "guard", but GRIP the ball on contact and hold it up to 2 s,
-   //         then release it aimed at "aim_at". Only valid when
-   //         rules.catch_enabled is true (WARLORDS); rejected in other ROMs.
-   //         While you hold a ball you cannot defend the other one.
- "target_ball":"B1"|"B2"|"any",   // optional (default "any"); must be a live ball or "any"
+$2 "target_ball":"B1"|"B2"|"any",   // optional (default "any"); must be a live ball or "any"
  "aim_at":"RED"|"BLUE"|"GREEN"|"YELLOW"|"none",   // optional (default "none"); alive rival only, never yourself or out
  "post":-43.0..43.0,        // optional (default 0.0); where "camp" idles on your side (0 = mouth centre)
  "lead_ticks":0..48,        // optional integer (default 12); how far ahead the autopilot commits (24 ticks = 1 s)
@@ -111,7 +114,14 @@ Example:
 {"stance":"guard"}
 """
 
-const CanonicalSystemPrompt* = Introduction & Mechanics & Visibility & Cadence & OutputFormat
+proc stanceMenu*(catchEnabled: bool): string =
+  "\"" & legalStanceNames(catchEnabled).join("\"|\"") & "\""
+
+proc outputSchema(catchEnabled: bool): string =
+  OutputFormat % [stanceMenu(catchEnabled), (if catchEnabled: CatchDescription else: "")]
+
+const CanonicalPrefix = Introduction & Mechanics & Visibility & Cadence
+const CanonicalSystemPrompt* = CanonicalPrefix & outputSchema(true)
 
 proc operatorBlock*(prompt: string): string =
   ## The seat's own PLAYER_PROMPT, under a heading that tells the model how
@@ -133,7 +143,7 @@ const Templates = [
   staticRead("prompts/heldout-briefing.txt"), staticRead("prompts/heldout-reference.txt")
 ]
 
-proc systemPrompt*(selection: PromptSelection): string =
+proc systemPrompt*(selection: PromptSelection, catchEnabled: bool): string =
   if selection.selectedVariant == pvCanonical:
-    return CanonicalSystemPrompt
-  Templates[ord(selection.selectedVariant) - 1] % [Mechanics, OutputFormat]
+    return CanonicalPrefix & outputSchema(catchEnabled)
+  Templates[ord(selection.selectedVariant) - 1] % [Mechanics, outputSchema(catchEnabled)]
