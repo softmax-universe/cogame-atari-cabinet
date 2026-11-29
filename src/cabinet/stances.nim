@@ -210,6 +210,14 @@ proc quantisePost*(value: float): int32 =
     raise newException(StanceError, "post is outside -43.0..43.0")
   int32(round(value * float(UuPerCu)))
 
+proc enabledInRom*(stance: Stance, catchEnabled: bool): bool =
+  stance != stCatch or catchEnabled
+
+proc legalStanceNames*(catchEnabled: bool): seq[string] =
+  for stance in Stance:
+    if stance.enabledInRom(catchEnabled):
+      result.add($stance)
+
 proc parseCabinetStance*(
   payload: JsonNode,
   myCabinet: int,
@@ -236,7 +244,7 @@ proc parseCabinetStance*(
   let parsed = parseStanceName(payload["stance"].getStr())
   if not parsed.ok:
     raise newException(StanceError, "invalid stance: " & payload["stance"].getStr())
-  if parsed.stance == stCatch and not catchEnabled:
+  if not parsed.stance.enabledInRom(catchEnabled):
     raise newException(StanceError, "catch is not enabled in this ROM")
   result.stance = parsed.stance
 
