@@ -82,7 +82,7 @@ proc newLlmClient*(model = "claude-haiku-4-5-20251001", maxOutputTokens = 900): 
   if sidecarEndpoint.len > 0:
     result.transport = ltSidecar
     result.sidecarEndpoint = sidecarEndpoint.strip(chars = {'/'}, leading = false)
-    result.model = getEnv("COWORLD_LLM_MODEL", "anthropic/claude-haiku-4.5")
+    result.model = getEnv("COWORLD_LLM_MODEL", "anthropic/claude-haiku-5.5")
     result.curl = newCurly()
     return
   let
