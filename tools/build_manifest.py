@@ -337,7 +337,7 @@ def build() -> dict:
                 "image": image,
                 "run": ["/bin/atari-cabinet-player"],
                 "env": {"PLAYER_PROMPT": "Play to maximize your score.",
-                        "COWORLD_LLM_ENABLED": "true", "COWORLD_LLM_MODEL": "anthropic/claude-haiku-4.5"},
+                        "COWORLD_LLM_ENABLED": "true", "COWORLD_LLM_MODEL": "anthropic/claude-haiku-5.5"},
                 "source_url": source_url,
                 "resources": player_resources,
             }
